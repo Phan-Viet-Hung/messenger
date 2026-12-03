@@ -1,0 +1,28 @@
+
+# Android build outputs
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.dex
+*.odex
+*.vdex
+
+# Decompiled APK temporary directories
+apk_unpack/
+apktool-decode/
+apktool-decode-backup-*/
+apktool-decode-patched/
+jadx-output/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

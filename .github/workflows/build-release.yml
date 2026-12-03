@@ -1,0 +1,66 @@
+name: Build & Release Messenger APK
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:  # Cho phép chạy thủ công
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up JDK 17
+      uses: actions/setup-java@v3
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v2
+      
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+      
+    - name: Build APK
+      run: ./gradlew assembleRelease
+      
+    - name: Sign APK
+      run: |
+        # Tìm APK vừa build
+        APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+        echo "APK found: $APK_PATH"
+        
+        # Sign với keystore (bạn cần chuẩn bị trước)
+        apksigner sign --ks keystore.jks --ks-key-alias key0 --ks-pass pass:keystore_pass --key-pass pass:key_pass "$APK_PATH"
+        
+        # Đổi tên để đánh dấu phiên bản
+        NEW_NAME="messengerlmv100modmenu_$(date +%Y%m%d_%H%M%S).apk"
+        mv "$APK_PATH" "$NEW_NAME"
+        echo "RELEASE_FILE=$NEW_NAME" >> $GITHUB_ENV
+        
+    - name: Upload Release Asset
+      uses: actions/upload-artifact@v3
+      with:
+        name: messenger-apk
+        path: ${{ env.RELEASE_FILE }}
+        
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: v1.0.0-${{ github.run_number }}
+        name: Messenger Mod v1.0.0 - Fix Lỗi Thông Báo
+        body: |
+          ✅ Đã fix lỗi thông báo nền
+          ✅ Thêm quyền POST_NOTIFICATIONS
+          ✅ Channel ID được thiết lập
+          ✅ Hoạt động khi app đóng (Doze mode)
+          
+          📱 Download APK đính kèm bên dưới
+        files: |
+          ${{ env.RELEASE_FILE }}
+        draft: false
+        prerelease: false
